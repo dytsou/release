@@ -242,7 +242,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` inputs: `package-json-path` (one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so file names with commas still work), `base-branch`, `labels`, `token`. Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
+`bump-patch-version` inputs: `package-json-path` (one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`. Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
 
 ## Caller contract
 
