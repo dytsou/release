@@ -146,6 +146,16 @@ jobs:
       - uses: dytsou/release/bump-patch-version@v1
 ```
 
+若要在同一張 PR 內 bump 多個 manifest，請在 `package-json-path` 列出（換行或逗號分隔）：
+
+```yaml
+      - uses: dytsou/release/bump-patch-version@v1
+        with:
+          package-json-path: |
+            package.json
+            starter/package.json
+```
+
 ### 合併 root action
 
 ```yaml
@@ -165,7 +175,7 @@ Major tag（`@v1`）會跟著同 major 浮動；固定版本請用 `@v1.2.0` 或
 
 | Action | 用途 |
 | ------ | ---- |
-| `dytsou/release/bump-patch-version@v1` | Bump `package.json` patch 並開 PR |
+| `dytsou/release/bump-patch-version@v1` | Bump 一或多個 `package.json` 的 patch 並開 PR |
 | `dytsou/release/npm-publish@v1` | Publish 到 **npmjs**（版本已存在則跳過） |
 | `dytsou/release/github-packages@v1` | Publish 到 **GitHub Packages**（版本已存在則跳過） |
 | `dytsou/release/github@v1` | GitHub Release + 可選 major tag；可選 `from-package-json` |
@@ -177,7 +187,7 @@ Major tag（`@v1`）會跟著同 major 浮動；固定版本請用 `@v1.2.0` 或
 ### `bump-patch-version`
 
 1. 若已有 tag，且 base branch 沒有比最新 tag 更新的 commit → 失敗。
-2. Bump `package.json` 的 patch（不跑 npm lifecycle scripts）。
+2. Bump `package-json-path` 內每個檔案的 patch（不跑 npm lifecycle scripts）。所有檔案都先驗證，全部通過才寫入。
 3. 開一張 PR。
 
 ### `npm-publish` / `github-packages`
@@ -232,7 +242,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` 輸入：`package-json-path`、`base-branch`、`labels`、`token`。
+`bump-patch-version` 輸入：`package-json-path`（一或多個路徑，換行或逗號分隔）、`base-branch`、`labels`、`token`。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
 
 ## Caller 契約
 
