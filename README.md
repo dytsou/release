@@ -13,7 +13,7 @@ Version bump (opens a PR):
 
 Release gating:
 
-- `dytsou/release/version-check` → `release` output: `true` for manual runs or when `package.json`'s version differs from the push's base commit (needs `fetch-depth: 0`)
+- `dytsou/release/version-check` → `release` output: `true` for manual runs or when `package.json`'s version differs from the push's base commit (needs `fetch-depth: 0`). Set `release-when: unreleased-version` to release a `workflow_run` of a CI run on a push instead, when that run succeeded and `v<version>` has no tag on origin. Check out `github.event.workflow_run.head_sha` first in that mode.
 
 [![GitHub release](https://img.shields.io/github/v/release/dytsou/release)](https://github.com/dytsou/release/releases)
 [![CI](https://github.com/dytsou/release/actions/workflows/ci.yml/badge.svg)](https://github.com/dytsou/release/actions/workflows/ci.yml)

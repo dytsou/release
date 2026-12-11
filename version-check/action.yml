@@ -1,5 +1,5 @@
 name: Version Check
-description: Report whether this run changes the package version. Manual runs always release; a push releases only when package.json's version differs from the base commit. Needs fetch-depth 0.
+description: Report whether this run changes the package version. Manual runs always release; a push releases only when package.json's version differs from the base commit. Needs fetch-depth 0. Set release-when to unreleased-version to release a finished CI run on a push instead.
 branding:
   icon: tag
   color: blue
@@ -13,10 +13,14 @@ inputs:
     description: Base commit of the push (pass github.event.before)
     required: false
     default: ""
+  release-when:
+    description: "version-change (default) releases when the version differs from the base commit. unreleased-version, on a workflow_run, releases when that CI run succeeded on a push and v<version> has no tag on origin. Check out github.event.workflow_run.head_sha before using it."
+    required: false
+    default: version-change
 
 outputs:
   release:
-    description: "true when the package version changed or the run is manual"
+    description: "true when the package version changed or the run is manual; with release-when unreleased-version, true when the CI run succeeded and the version has no tag"
     value: ${{ steps.check.outputs.release }}
 
 runs:
@@ -29,4 +33,5 @@ runs:
         GITHUB_EVENT_NAME: ${{ github.event_name }}
         INPUT_BEFORE: ${{ inputs.before }}
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
+        INPUT_RELEASE_WHEN: ${{ inputs.release-when }}
       run: node "${{ github.action_path }}/../lib/detect-version-change.mjs"
