@@ -242,7 +242,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` 輸入：`package-json-path`（一或多個路徑，換行或逗號分隔）、`base-branch`、`labels`、`token`。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
+`bump-patch-version` 輸入：`package-json-path`（一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此含逗號的檔名也能用）、`base-branch`、`labels`、`token`。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
 
 ## Caller 契約
 
