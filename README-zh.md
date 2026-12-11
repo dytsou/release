@@ -13,7 +13,7 @@ Registry publish 拆成兩個 Action：
 
 發布閘門：
 
-- `dytsou/release/version-check` → `release` 輸出：手動執行，或 `package.json` 的版本與 push 的 base commit 不同時為 `true`（需要 `fetch-depth: 0`）
+- `dytsou/release/version-check` → `release` 輸出：手動執行，或 `package.json` 的版本與 push 的 base commit 不同時為 `true`（需要 `fetch-depth: 0`）。設定 `release-when: unreleased-version` 時，改為對 `workflow_run`（push 觸發的 CI 執行）判斷：該次 CI 成功、origin 上沒有 `v<version>` tag 時為 `true`。此模式下要先 checkout `github.event.workflow_run.head_sha`
 
 [![GitHub release](https://img.shields.io/github/v/release/dytsou/release)](https://github.com/dytsou/release/releases)
 [![CI](https://github.com/dytsou/release/actions/workflows/ci.yml/badge.svg)](https://github.com/dytsou/release/actions/workflows/ci.yml)
