@@ -18,8 +18,7 @@ inputs:
     description: Token for creating the pull request
     default: ${{ github.token }}
   uv-version:
-    description: uv version that runs uv lock --check on a rewritten uv.lock
-    required: true
+    description: Optional. uv version that runs uv lock --check on a rewritten uv.lock. Leave empty to skip the check.
 
 outputs:
   version:
@@ -50,13 +49,13 @@ runs:
       run: node "${{ github.action_path }}/../lib/bump-package-json.mjs"
 
     - name: Set up uv
-      if: steps.bump.outputs.uv_lock_dirs != ''
+      if: steps.bump.outputs.uv_lock_dirs != '' && inputs.uv-version != ''
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         version: ${{ inputs.uv-version }}
 
     - name: Check bumped uv.lock with uv
-      if: steps.bump.outputs.uv_lock_dirs != ''
+      if: steps.bump.outputs.uv_lock_dirs != '' && inputs.uv-version != ''
       shell: bash
       env:
         UV_LOCK_DIRS: ${{ steps.bump.outputs.uv_lock_dirs }}
@@ -66,6 +65,11 @@ runs:
           [ -n "$dir" ] || continue
           (cd "$GITHUB_WORKSPACE/$dir" && uv lock --check)
         done <<< "$UV_LOCK_DIRS"
+
+    - name: Warn that uv.lock was not checked
+      if: steps.bump.outputs.uv_lock_dirs != '' && inputs.uv-version == ''
+      shell: bash
+      run: echo "::warning::uv.lock was rewritten but uv-version is not set, so uv lock --check was skipped"
 
     - name: Create Pull Request
       id: pr

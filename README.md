@@ -144,8 +144,6 @@ jobs:
           fetch-tags: true
 
       - uses: dytsou/release/bump-patch-version@v1
-        with:
-          uv-version: "0.13.5"
 ```
 
 To bump several version files in the same PR, list them in `package-json-path` (`package.json` or `pyproject.toml`), separated by newlines or commas:
@@ -153,7 +151,6 @@ To bump several version files in the same PR, list them in `package-json-path` (
 ```yaml
       - uses: dytsou/release/bump-patch-version@v1
         with:
-          uv-version: "0.13.5"
           package-json-path: |
             package.json
             starter/package.json
@@ -191,7 +188,7 @@ Pin `@v1` for floating updates, or pin `@v1.2.0` / a commit SHA in production.
 
 1. Fail if the base branch has no commits after the latest tag (when tags exist).
 2. Bump the patch segment in every `package-json-path` file (no npm lifecycle scripts). All files are validated before any is written. A `pyproject.toml` bumps `[project].version`, and when a `uv.lock` sits beside it, also the root entry of that lock (so `uv sync --locked` still passes). Other tables are left alone.
-3. If a `uv.lock` was rewritten, run `uv lock --check` in its directory (the action installs uv). A failure stops the run before the PR opens.
+3. If a `uv.lock` was rewritten and `uv-version` is set, run `uv lock --check` in its directory with that uv version (the action installs it). A failure stops the run before the PR opens. Without `uv-version`, the check is skipped and the run warns.
 4. Open a pull request with the change.
 
 ### `npm-publish` / `github-packages`
@@ -246,7 +243,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` inputs: `package-json-path` (`package.json` or `pyproject.toml`, one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`, `uv-version` (required; the uv that runs `uv lock --check` on a rewritten `uv.lock`). Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
+`bump-patch-version` inputs: `package-json-path` (`package.json` or `pyproject.toml`, one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`, `uv-version` (optional; when set, the uv that runs `uv lock --check` on a rewritten `uv.lock`; empty skips the check). Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
 
 ## Caller contract
 
