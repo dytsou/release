@@ -30,4 +30,4 @@ jobs:
       - name: Run unit checks
         env:
           REQUIRE_UV: "1"
-        run: node --test lib/*.test.mjs
+        run: node --test test/*.test.mjs test/*/*.test.mjs

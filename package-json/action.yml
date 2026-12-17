@@ -33,6 +33,10 @@ inputs:
     description: GitHub token for tag push, release, and major tag move
     required: false
     default: ${{ github.token }}
+  node-version:
+    description: Node.js version for the helper scripts. Empty (default) uses the runner's Node.js; set a version to install it with actions/setup-node before the first node step.
+    required: false
+    default: ""
 
 outputs:
   version:
@@ -51,6 +55,12 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Setup Node.js
+      if: inputs.node-version != ''
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+      with:
+        node-version: ${{ inputs.node-version }}
+
     # Same-repo relative composite reuse is not available to external callers;
     # keep this preset as an explicit from-package-json=true path.
     - name: Sync tag from package.json
@@ -64,7 +74,7 @@ runs:
         GITHUB_REF: ${{ github.ref }}
         GITHUB_WORKSPACE: ${{ github.workspace }}
         GITHUB_TOKEN: ${{ inputs.token }}
-      run: node "${{ github.action_path }}/../lib/sync-from-package-json.mjs"
+      run: node "${{ github.action_path }}/../lib/release/sync-from-package-json.mjs"
 
     - name: Create GitHub Release
       uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
@@ -84,4 +94,4 @@ runs:
         INPUT_TAG: ${{ steps.sync.outputs.tag }}
         INPUT_MAJOR: ${{ steps.sync.outputs.major }}
         GITHUB_TOKEN: ${{ inputs.token }}
-      run: bash "${{ github.action_path }}/../lib/move-major-tag.sh"
+      run: bash "${{ github.action_path }}/../lib/release/move-major-tag.sh"

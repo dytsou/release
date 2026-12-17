@@ -70,9 +70,9 @@ inputs:
     required: false
     default: "."
   node-version:
-    description: Node.js version for registry publish
+    description: Node.js version. Empty (default) uses the runner's Node.js for the helper scripts; registry publish still installs 24 unless you set a version. Set a version to install it with actions/setup-node before the first node step.
     required: false
-    default: "24"
+    default: ""
   pnpm-version:
     description: pnpm version for pnpm/action-setup (empty = packageManager field, else 10)
     required: false
@@ -99,6 +99,12 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Setup Node.js
+      if: inputs.node-version != ''
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+      with:
+        node-version: ${{ inputs.node-version }}
+
     - name: Resolve tag
       id: resolve
       if: inputs.from-package-json != 'true'
@@ -108,7 +114,7 @@ runs:
         INPUT_BODY: ${{ inputs.body }}
         GITHUB_REF_NAME: ${{ github.ref_name }}
         GITHUB_EVENT_NAME: ${{ github.event_name }}
-      run: node "${{ github.action_path }}/lib/resolve-tag.mjs"
+      run: node "${{ github.action_path }}/lib/release/resolve-tag.mjs"
 
     - name: Sync tag from package.json
       id: sync
@@ -122,7 +128,7 @@ runs:
         GITHUB_REF: ${{ github.ref }}
         GITHUB_WORKSPACE: ${{ github.workspace }}
         GITHUB_TOKEN: ${{ inputs.token }}
-      run: node "${{ github.action_path }}/lib/sync-from-package-json.mjs"
+      run: node "${{ github.action_path }}/lib/release/sync-from-package-json.mjs"
 
     - name: Normalize outputs
       id: meta
@@ -138,7 +144,7 @@ runs:
         SYNC_MAJOR: ${{ steps.sync.outputs.major }}
         SYNC_PRERELEASE: ${{ steps.sync.outputs.prerelease }}
         SYNC_BODY: ${{ steps.sync.outputs.body }}
-      run: bash "${{ github.action_path }}/lib/normalize-meta-outputs.sh"
+      run: bash "${{ github.action_path }}/lib/release/normalize-meta-outputs.sh"
 
     - name: Require at least one target
       shell: bash
@@ -172,13 +178,13 @@ runs:
         INPUT_TAG: ${{ steps.meta.outputs.tag }}
         INPUT_MAJOR: ${{ steps.meta.outputs.major }}
         GITHUB_TOKEN: ${{ inputs.token }}
-      run: bash "${{ github.action_path }}/lib/move-major-tag.sh"
+      run: bash "${{ github.action_path }}/lib/release/move-major-tag.sh"
 
     - name: Setup Node (registry publish)
       if: inputs.npm-publish == 'true' || inputs.github-packages-publish == 'true'
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
       with:
-        node-version: ${{ inputs.node-version }}
+        node-version: ${{ inputs.node-version || '24' }}
 
     - name: Resolve pnpm version (registry publish)
       id: pnpm-version
@@ -188,7 +194,7 @@ runs:
         INPUT_PNPM_VERSION: ${{ inputs.pnpm-version }}
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
         INPUT_WORKING_DIRECTORY: ${{ inputs.working-directory }}
-      run: node "${{ github.action_path }}/lib/resolve-pnpm-version.mjs"
+      run: node "${{ github.action_path }}/lib/registry/resolve-pnpm-version.mjs"
 
     - name: Setup pnpm (registry publish)
       if: inputs.npm-publish == 'true' || inputs.github-packages-publish == 'true'
@@ -203,7 +209,7 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       env:
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
-      run: node "${{ github.action_path }}/lib/read-package-meta.mjs"
+      run: node "${{ github.action_path }}/lib/registry/read-package-meta.mjs"
 
     - name: Publish to npmjs
       id: npmjs
@@ -221,7 +227,7 @@ runs:
         INPUT_INSTALL_DEPS: "true"
         INPUT_VERIFY_PACK: "true"
         NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
-      run: bash "${{ github.action_path }}/lib/registry-publish.sh"
+      run: bash "${{ github.action_path }}/lib/registry/registry-publish.sh"
 
     - name: Publish to GitHub Packages
       id: ghpkg
@@ -239,4 +245,4 @@ runs:
         INPUT_INSTALL_DEPS: ${{ inputs.npm-publish == 'true' && 'false' || 'true' }}
         INPUT_VERIFY_PACK: ${{ inputs.npm-publish == 'true' && 'false' || 'true' }}
         NODE_AUTH_TOKEN: ${{ inputs.token }}
-      run: bash "${{ github.action_path }}/lib/registry-publish.sh"
+      run: bash "${{ github.action_path }}/lib/registry/registry-publish.sh"

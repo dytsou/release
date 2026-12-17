@@ -17,6 +17,10 @@ inputs:
     description: "version-change (default) releases when the version differs from the base commit. unreleased-version, on a workflow_run, releases when that CI run succeeded on a push and v<version> has no tag on origin. Check out github.event.workflow_run.head_sha before using it."
     required: false
     default: version-change
+  node-version:
+    description: Node.js version for the helper scripts. Empty (default) uses the runner's Node.js; set a version to install it with actions/setup-node before the first node step.
+    required: false
+    default: ""
 
 outputs:
   release:
@@ -26,6 +30,12 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Setup Node.js
+      if: inputs.node-version != ''
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+      with:
+        node-version: ${{ inputs.node-version }}
+
     - name: Detect package version change
       id: check
       shell: bash
@@ -34,4 +44,4 @@ runs:
         INPUT_BEFORE: ${{ inputs.before }}
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
         INPUT_RELEASE_WHEN: ${{ inputs.release-when }}
-      run: node "${{ github.action_path }}/../lib/detect-version-change.mjs"
+      run: node "${{ github.action_path }}/../lib/release/detect-version-change.mjs"
