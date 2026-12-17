@@ -19,7 +19,7 @@ inputs:
     default: ${{ github.token }}
   uv-version:
     description: uv version that runs uv lock --check on a rewritten uv.lock
-    default: "0.13.5"
+    required: true
 
 outputs:
   version:

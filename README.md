@@ -144,6 +144,8 @@ jobs:
           fetch-tags: true
 
       - uses: dytsou/release/bump-patch-version@v1
+        with:
+          uv-version: "0.13.5"
 ```
 
 To bump several version files in the same PR, list them in `package-json-path` (`package.json` or `pyproject.toml`), separated by newlines or commas:
@@ -151,6 +153,7 @@ To bump several version files in the same PR, list them in `package-json-path` (
 ```yaml
       - uses: dytsou/release/bump-patch-version@v1
         with:
+          uv-version: "0.13.5"
           package-json-path: |
             package.json
             starter/package.json
@@ -243,7 +246,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` inputs: `package-json-path` (`package.json` or `pyproject.toml`, one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`, `uv-version` (default `0.13.5`; the uv that runs `uv lock --check` on a rewritten `uv.lock`). Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
+`bump-patch-version` inputs: `package-json-path` (`package.json` or `pyproject.toml`, one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`, `uv-version` (required; the uv that runs `uv lock --check` on a rewritten `uv.lock`). Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
 
 ## Caller contract
 

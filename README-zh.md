@@ -144,6 +144,8 @@ jobs:
           fetch-tags: true
 
       - uses: dytsou/release/bump-patch-version@v1
+        with:
+          uv-version: "0.13.5"
 ```
 
 若要在同一張 PR 內 bump 多個版本檔，請在 `package-json-path` 列出（`package.json` 或 `pyproject.toml`，換行或逗號分隔）：
@@ -151,6 +153,7 @@ jobs:
 ```yaml
       - uses: dytsou/release/bump-patch-version@v1
         with:
+          uv-version: "0.13.5"
           package-json-path: |
             package.json
             starter/package.json
@@ -243,7 +246,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` 輸入：`package-json-path`（`package.json` 或 `pyproject.toml`，一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`、`uv-version`（預設 `0.13.5`；用來對改寫後的 `uv.lock` 執行 `uv lock --check`）。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
+`bump-patch-version` 輸入：`package-json-path`（`package.json` 或 `pyproject.toml`，一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`、`uv-version`（必填；用來對改寫後的 `uv.lock` 執行 `uv lock --check`）。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
 
 ## Caller 契約
 
