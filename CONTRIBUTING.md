@@ -15,7 +15,7 @@ Please also read our [Code of Conduct](CODE_OF_CONDUCT.md).
 Pull requests are the best way to propose changes. We actively welcome your pull requests:
 
 1. Fork the repo and create your branch from `main`.
-2. If you've added code that should be tested, extend the matching `lib/*.test.mjs`.
+2. If you've added code that should be tested, extend the matching test under `test/`, in the folder that matches the module under `lib/`.
 3. If you've changed Action inputs, outputs, or caller requirements, update `README.md` / `README-zh.md`.
 4. Run the local checks (see [Local development](#local-development)).
 5. Open that pull request!
@@ -31,7 +31,15 @@ This repository is a set of **composite GitHub Actions**:
 | `npm-publish/` | Publish to **npmjs** (skip if version exists) |
 | `github-packages/` | Publish to **GitHub Packages** (skip if version exists) |
 | `./` (root) | Combined entry (release + optional registry publishes) |
-| `lib/` | Shared helpers |
+| `lib/release/` | Release gating, tag sync, and release-note helpers |
+| `lib/bump/` | Version bump helpers for `bump-patch-version` |
+| `lib/registry/` | Publish helpers for `npm-publish` and `github-packages` |
+| `lib/shared/` | Code used by more than one folder: input checks, CLI entry, git runner, manifest reader, shell helpers |
+| `test/release/` | Tests for `lib/release/` |
+| `test/bump/` | Tests for `lib/bump/`, plus `fixtures/` |
+| `test/registry/` | Tests for `lib/registry/` |
+| `test/shared/` | Tests for `lib/shared/` |
+| `test/` | Checks across all actions (action paths) |
 
 Primary entries:
 
@@ -44,12 +52,12 @@ Primary entries:
 ## Local development
 
 ```bash
-node lib/resolve-tag.test.mjs
-node lib/sync-from-package-json.test.mjs
-node lib/read-package-meta.test.mjs
+node test/release/resolve-tag.test.mjs
+node test/release/sync-from-package-json.test.mjs
+node test/registry/read-package-meta.test.mjs
 ```
 
-`lib/uv-compat.test.mjs` needs `uv` on PATH. Without it the test is skipped; set `REQUIRE_UV=1` to fail instead (CI does).
+`test/bump/uv-compat.test.mjs` needs `uv` on PATH. Without it the test is skipped; set `REQUIRE_UV=1` to fail instead (CI does).
 
 > [!NOTE]
 > End-to-end GitHub Release / registry publish need a real repository and tokens; those paths are exercised in consumer CI.

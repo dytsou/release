@@ -26,7 +26,9 @@ Release gating:
 - [Quick Start](#quick-start)
 - [Actions](#actions)
 - [Behavior](#behavior)
+- [Side effects](#side-effects)
 - [Inputs](#inputs)
+- [Outputs](#outputs)
 - [Caller contract](#caller-contract)
 - [Support](#support)
 - [Contributing](#contributing)
@@ -40,24 +42,41 @@ Release gating:
 ### Publish to npmjs only
 
 ```yaml
-- uses: actions/checkout@v7
-  with:
-    fetch-depth: 0
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-- uses: dytsou/release/npm-publish@v1
-  with:
-    npm-token: ${{ secrets.NPM_TOKEN }}
+      - uses: dytsou/release/npm-publish@v1
+        with:
+          npm-token: ${{ secrets.NPM_TOKEN }}
 ```
 
 ### Publish to GitHub Packages only
 
 ```yaml
-- uses: dytsou/release/github-packages@v1
-  with:
-    token: ${{ secrets.GITHUB_TOKEN }}
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: dytsou/release/github-packages@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-Job needs `permissions: packages: write` (and usually `id-token: write` if you enable provenance later).
+`packages: write` is required. This action does not use `id-token: write`.
 
 ### Publish to both registries (separate steps)
 
@@ -80,9 +99,8 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       packages: write
-      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -223,6 +241,19 @@ Pin `@v1` for floating updates, or pin `@v1.2.0` / a commit SHA in production.
 
 Body placeholders: `__TAG__`, `__MAJOR__`.
 
+## Side effects
+
+These Actions write to the workspace, the repository, or the runner. Check this table before you add one to a workflow.
+
+| Action | What it changes |
+| :--- | :--- |
+| `github`, `package-json` | Creates the GitHub Release. With `from-package-json`, also creates and pushes an annotated `v<version>` tag when it is missing. With `move-major-tag: "true"` (the default for `github`; `package-json` defaults to `"false"`), force-pushes the major tag `vN` to the new release. Prereleases never move it. |
+| `bump-patch-version` | Rewrites `package.json`, `pyproject.toml`, and a sibling `uv.lock` in the workspace. Pushes the branch `chore/bump-patch-version-<run_id>` and opens a PR, with `delete-branch: true`. |
+| `npm-publish`, `github-packages` | Runs `pnpm install --frozen-lockfile --ignore-scripts` in `working-directory` (creates `node_modules`) unless `install-deps` is `"false"`. With `verify-pack`, runs `pnpm pack` and deletes the `./*.tgz` it made. Sets the registry in the runner's user npm config (`~/.npmrc`); with a token, also writes its `_authToken` line there. |
+| `version-check` | Nothing. Read-only. |
+
+An Action that installs Node.js (the registry Actions, or any Action where you set `node-version`) may download it into the runner's tool cache. GitHub-hosted runners discard the workspace and `~/.npmrc` when the job ends. On self-hosted runners those lines stay until you remove them.
+
 ## Inputs
 
 See each `action.yml`. Registry Actions share:
@@ -238,7 +269,7 @@ See each `action.yml`. Registry Actions share:
 | `pnpm-version` | _(empty)_ | pnpm for `pnpm/action-setup`; empty uses `packageManager`, else `10` |
 
 `npm-publish` also takes `npm-token` (optional), `npm-access`.  
-`github-packages` takes `token` (default `github.token`).
+`github-packages` takes `token` (default `github.token`). `github`, `package-json`, `version-check`, `bump-patch-version`, and the root action take `node-version` (default empty, which uses the runner's Node.js; set `"24"` to install it).
 
 **npm Trusted Publishing (no npm token):** leave `npm-token` empty and grant `id-token: write` to the job. The action then publishes through GitHub OIDC.
 
@@ -254,20 +285,46 @@ steps:
 
 `bump-patch-version` inputs: `ecosystems` (default `npm`; `npm`, `python`, comma-separated; only listed ecosystems are bumped), `package-json-path` (default `package.json`; for `npm`), `pyproject-path` (default `pyproject.toml`; for `python`), `base-branch`, `labels`, `token`, `uv-version` (optional; for `python`, the uv that runs `uv lock --check` on a rewritten `uv.lock`; empty skips the check). Paths take one per line or comma-separated; a line that names an existing file is used as written, so a file name may contain commas. Outputs: `version` (the new version of the first file, used in the PR title) and `versions` (one `path: version` line per file).
 
+## Outputs
+
+| Action | Outputs |
+| :--- | :--- |
+| `github`, `dytsou/release@v1` | `version` (empty unless `from-package-json`), `tag`, `major`, `prerelease` |
+| `package-json` | `version`, `tag`, `major`, `prerelease` |
+| `npm-publish`, `github-packages` | `name`, `version`, `exists`, `skipped`, `published` |
+| `bump-patch-version` | `version`, `versions`, `pull-request-url` (empty if no PR) |
+| `version-check` | `release` |
+
 ## Caller contract
 
 ### Prerequisites
 
 1. Checkout before calling (`fetch-depth: 0`; bump also needs `fetch-tags: true`)
-2. GitHub Release / tag create: `contents: write`
-3. Bump PR: `contents: write` + `pull-requests: write`
-4. GitHub Packages: `packages: write` (+ `id-token: write` if needed)
-5. npmjs: `NPM_TOKEN` secret
+2. Set the job's `permissions` to the minimum for the Actions you call (see the table below). Do not use `write-all`.
+3. npmjs: an `NPM_TOKEN` secret, or no token plus `id-token: write` for trusted publishing
+
+### Permissions
+
+| Action | Job `permissions` | Why |
+| :--- | :--- | :--- |
+| `github`, `package-json` | `contents: write` | Create the release; create a missing tag; move the major tag |
+| `bump-patch-version` | `contents: write`, `pull-requests: write` | Push the bump branch and open the PR |
+| `npm-publish` | `contents: read`; add `id-token: write` only when `npm-token` is empty | Checkout; GitHub OIDC for trusted publishing |
+| `github-packages` | `contents: read`, `packages: write` | Publish to GitHub Packages with `token` |
+| `version-check` | `contents: read` | Read the base commit and tags from origin |
+| `dytsou/release@v1` | The union of the rows for the toggles you enable | — |
+
+### Runners and tools
+
+- Supported runner: Linux (`ubuntu-latest`). CI runs the unit tests on `ubuntu-latest` only. The shell steps use `shell: bash`, and `lib/` runs `/usr/bin/git` by absolute path, so Windows is not supported. macOS hosted runners are untested.
+- Node.js: `github`, `package-json`, `version-check`, `bump-patch-version`, and the root action use the Node.js on the runner's PATH by default. Set `node-version` (for example `"24"`) to install that version with `actions/setup-node` as the first step. Registry Actions always install Node.js, 24 unless you set another `node-version`.
+- `git` must be on PATH. `github` and the root action use `openssl` to build output delimiters. GitHub-hosted Ubuntu runners provide both.
+- Registry Actions also install pnpm (`pnpm-version`).
 
 ### Local smoke (this repository)
 
 ```bash
-node --test lib/*.test.mjs
+node --test test/*.test.mjs test/*/*.test.mjs
 ```
 
 ## Support

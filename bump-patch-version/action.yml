@@ -25,6 +25,9 @@ inputs:
     default: ${{ github.token }}
   uv-version:
     description: Optional. uv version that runs uv lock --check on a rewritten uv.lock (python ecosystem). Leave empty to skip the check.
+  node-version:
+    description: Node.js version for the helper scripts. Empty (default) uses the runner's Node.js; set a version to install it with actions/setup-node before the first node step.
+    default: ""
 
 outputs:
   version:
@@ -40,11 +43,17 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Setup Node.js
+      if: inputs.node-version != ''
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6
+      with:
+        node-version: ${{ inputs.node-version }}
+
     - name: Ensure base branch has commits after latest tag
       shell: bash
       env:
         INPUT_BASE_BRANCH: ${{ inputs.base-branch }}
-      run: bash "${{ github.action_path }}/../lib/ensure-commits-after-tag.sh"
+      run: bash "${{ github.action_path }}/../lib/bump/ensure-commits-after-tag.sh"
 
     - name: Bump patch version(s)
       id: bump
@@ -54,7 +63,7 @@ runs:
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
         INPUT_PYPROJECT_PATH: ${{ inputs.pyproject-path }}
         GITHUB_WORKSPACE: ${{ github.workspace }}
-      run: node "${{ github.action_path }}/../lib/bump-package-json.mjs"
+      run: node "${{ github.action_path }}/../lib/bump/bump-package-json.mjs"
 
     - name: Set up uv
       if: steps.bump.outputs.uv_lock_dirs != '' && inputs.uv-version != ''
