@@ -17,6 +17,9 @@ inputs:
   token:
     description: Token for creating the pull request
     default: ${{ github.token }}
+  uv-version:
+    description: uv version that runs uv lock --check on a rewritten uv.lock
+    default: "0.13.5"
 
 outputs:
   version:
@@ -49,6 +52,8 @@ runs:
     - name: Set up uv
       if: steps.bump.outputs.uv_lock_dirs != ''
       uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: ${{ inputs.uv-version }}
 
     - name: Check bumped uv.lock with uv
       if: steps.bump.outputs.uv_lock_dirs != ''

@@ -243,7 +243,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` 輸入：`package-json-path`（`package.json` 或 `pyproject.toml`，一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
+`bump-patch-version` 輸入：`package-json-path`（`package.json` 或 `pyproject.toml`，一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`、`uv-version`（預設 `0.13.5`；用來對改寫後的 `uv.lock` 執行 `uv lock --check`）。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
 
 ## Caller 契約
 
