@@ -1,6 +1,6 @@
 # Release
 
-建立 **GitHub Release**、**publish 套件**，並／或 **bump patch 版本**（從 `package.json`／semver tag）。
+建立 **GitHub Release**、**publish 套件**，並／或 **bump patch 版本**（從 `package.json`／`pyproject.toml`／semver tag）。
 
 Registry publish 拆成兩個 Action：
 
@@ -9,7 +9,7 @@ Registry publish 拆成兩個 Action：
 
 版本 bump（開 PR）：
 
-- `dytsou/release/bump-patch-version` → bump `package.json` patch + PR
+- `dytsou/release/bump-patch-version` → bump `package.json`／`pyproject.toml` patch + PR
 
 發布閘門：
 
@@ -146,7 +146,7 @@ jobs:
       - uses: dytsou/release/bump-patch-version@v1
 ```
 
-若要在同一張 PR 內 bump 多個 manifest，請在 `package-json-path` 列出（換行或逗號分隔）：
+若要在同一張 PR 內 bump 多個版本檔，請在 `package-json-path` 列出（`package.json` 或 `pyproject.toml`，換行或逗號分隔）：
 
 ```yaml
       - uses: dytsou/release/bump-patch-version@v1
@@ -175,7 +175,7 @@ Major tag（`@v1`）會跟著同 major 浮動；固定版本請用 `@v1.2.0` 或
 
 | Action | 用途 |
 | ------ | ---- |
-| `dytsou/release/bump-patch-version@v1` | Bump 一或多個 `package.json` 的 patch 並開 PR |
+| `dytsou/release/bump-patch-version@v1` | Bump 一或多個 `package.json`／`pyproject.toml` 的 patch 並開 PR |
 | `dytsou/release/npm-publish@v1` | Publish 到 **npmjs**（版本已存在則跳過） |
 | `dytsou/release/github-packages@v1` | Publish 到 **GitHub Packages**（版本已存在則跳過） |
 | `dytsou/release/github@v1` | GitHub Release + 可選 major tag；可選 `from-package-json` |
@@ -187,7 +187,7 @@ Major tag（`@v1`）會跟著同 major 浮動；固定版本請用 `@v1.2.0` 或
 ### `bump-patch-version`
 
 1. 若已有 tag，且 base branch 沒有比最新 tag 更新的 commit → 失敗。
-2. Bump `package-json-path` 內每個檔案的 patch（不跑 npm lifecycle scripts）。所有檔案都先驗證，全部通過才寫入。
+2. Bump `package-json-path` 內每個檔案的 patch（不跑 npm lifecycle scripts）。所有檔案都先驗證，全部通過才寫入。`pyproject.toml` 會更新 `[project].version`；旁邊有 `uv.lock` 時一併更新其中的根專案項目（`uv sync --locked` 才會通過）。其他 table 不動。
 3. 開一張 PR。
 
 ### `npm-publish` / `github-packages`
@@ -242,7 +242,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` 輸入：`package-json-path`（一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
+`bump-patch-version` 輸入：`package-json-path`（`package.json` 或 `pyproject.toml`，一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
 
 ## Caller 契約
 

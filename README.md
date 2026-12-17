@@ -1,6 +1,6 @@
 # Release
 
-Create a **GitHub Release**, **publish packages**, and/or **bump the patch version** from `package.json` / a semver tag.
+Create a **GitHub Release**, **publish packages**, and/or **bump the patch version** from `package.json` / `pyproject.toml` / a semver tag.
 
 Registry publish is split into two Actions:
 
@@ -9,7 +9,7 @@ Registry publish is split into two Actions:
 
 Version bump (opens a PR):
 
-- `dytsou/release/bump-patch-version` → bump `package.json` patch + PR
+- `dytsou/release/bump-patch-version` → bump `package.json` / `pyproject.toml` patch + PR
 
 Release gating:
 
@@ -146,7 +146,7 @@ jobs:
       - uses: dytsou/release/bump-patch-version@v1
 ```
 
-To bump several manifests in the same PR, list them in `package-json-path`, separated by newlines or commas:
+To bump several version files in the same PR, list them in `package-json-path` (`package.json` or `pyproject.toml`), separated by newlines or commas:
 
 ```yaml
       - uses: dytsou/release/bump-patch-version@v1
@@ -175,7 +175,7 @@ Pin `@v1` for floating updates, or pin `@v1.2.0` / a commit SHA in production.
 
 | Action | Purpose |
 | ------ | ------- |
-| `dytsou/release/bump-patch-version@v1` | Bump the patch version of one or more `package.json` files and open a PR |
+| `dytsou/release/bump-patch-version@v1` | Bump the patch version of one or more `package.json` / `pyproject.toml` files and open a PR |
 | `dytsou/release/npm-publish@v1` | Publish to **npmjs** (skip if version exists) |
 | `dytsou/release/github-packages@v1` | Publish to **GitHub Packages** (skip if version exists) |
 | `dytsou/release/github@v1` | GitHub Release + optional major tag; optional `from-package-json` |
@@ -187,7 +187,7 @@ Pin `@v1` for floating updates, or pin `@v1.2.0` / a commit SHA in production.
 ### `bump-patch-version`
 
 1. Fail if the base branch has no commits after the latest tag (when tags exist).
-2. Bump the patch segment in every `package-json-path` file (no npm lifecycle scripts). All files are validated before any is written.
+2. Bump the patch segment in every `package-json-path` file (no npm lifecycle scripts). All files are validated before any is written. A `pyproject.toml` bumps `[project].version`, and when a `uv.lock` sits beside it, also the root entry of that lock (so `uv sync --locked` still passes). Other tables are left alone.
 3. Open a pull request with the change.
 
 ### `npm-publish` / `github-packages`
@@ -242,7 +242,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` inputs: `package-json-path` (one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`. Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
+`bump-patch-version` inputs: `package-json-path` (`package.json` or `pyproject.toml`, one or more paths, separated by newlines or commas; a line that names an existing file is used as written, so a file name may contain commas), `base-branch`, `labels`, `token`. Outputs: `version` (the new version of the first path, used in the PR title) and `versions` (one `path: version` line per file).
 
 ## Caller contract
 

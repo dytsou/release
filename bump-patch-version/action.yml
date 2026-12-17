@@ -1,12 +1,12 @@
 name: Bump Patch Version
-description: Bump package.json patch version and open a pull request.
+description: Bump the patch version of package.json or pyproject.toml files and open a pull request.
 branding:
   icon: arrow-up
   color: blue
 
 inputs:
   package-json-path:
-    description: Path(s) to package.json relative to the workspace. Separate several with newlines or commas; each one gets its own patch bump.
+    description: Path(s) to a package.json or pyproject.toml relative to the workspace. Separate several with newlines or commas; each one gets its own patch bump. A pyproject.toml also updates the root entry of a sibling uv.lock.
     default: package.json
   base-branch:
     description: Base branch for the tag-ahead check and pull request
@@ -20,10 +20,10 @@ inputs:
 
 outputs:
   version:
-    description: New version of the first package.json after the patch bump
+    description: New version of the first version file after the patch bump
     value: ${{ steps.bump.outputs.version }}
   versions:
-    description: "Each bumped package.json and its new version, one per line (path: version)"
+    description: "Each bumped version file and its new version, one per line (path: version)"
     value: ${{ steps.bump.outputs.versions }}
   pull-request-url:
     description: URL of the created pull request (empty if none)
@@ -38,7 +38,7 @@ runs:
         INPUT_BASE_BRANCH: ${{ inputs.base-branch }}
       run: bash "${{ github.action_path }}/../lib/ensure-commits-after-tag.sh"
 
-    - name: Bump package.json patch version(s)
+    - name: Bump patch version(s)
       id: bump
       shell: bash
       env:
@@ -58,7 +58,7 @@ runs:
         title: "chore: bump version to ${{ steps.bump.outputs.version }}"
         labels: ${{ inputs.labels }}
         body: |
-          This PR bumps the **patch** version in each of these package.json files:
+          This PR bumps the **patch** version in each of these version files:
 
           ```text
           ${{ steps.bump.outputs.versions }}
