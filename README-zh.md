@@ -146,7 +146,7 @@ jobs:
       - uses: dytsou/release/bump-patch-version@v1
 ```
 
-若要在同一張 PR 內 bump 多個版本檔，請在 `package-json-path` 列出（`package.json` 或 `pyproject.toml`，換行或逗號分隔）：
+若要在同一張 PR 內 bump 多個 `package.json`，請在 `package-json-path` 列出（換行或逗號分隔）：
 
 ```yaml
       - uses: dytsou/release/bump-patch-version@v1
@@ -154,6 +154,15 @@ jobs:
           package-json-path: |
             package.json
             starter/package.json
+```
+
+預設只 bump `npm`。要 bump Python 專案，把 `ecosystems` 設為 `python`；`pyproject-path` 預設為 `pyproject.toml`。加上 `uv-version` 可檢查改寫後的 `uv.lock`。要同時 bump 兩者，兩個都列出：
+
+```yaml
+      - uses: dytsou/release/bump-patch-version@v1
+        with:
+          ecosystems: npm,python
+          uv-version: "0.13.5"
 ```
 
 ### 合併 root action
@@ -187,7 +196,7 @@ Major tag（`@v1`）會跟著同 major 浮動；固定版本請用 `@v1.2.0` 或
 ### `bump-patch-version`
 
 1. 若已有 tag，且 base branch 沒有比最新 tag 更新的 commit → 失敗。
-2. Bump `package-json-path` 內每個檔案的 patch（不跑 npm lifecycle scripts）。所有檔案都先驗證，全部通過才寫入。`pyproject.toml` 會更新 `[project].version`；旁邊有 `uv.lock` 時一併更新其中的根專案項目（`uv sync --locked` 才會通過）。其他 table 不動。
+2. 對啟用的 `ecosystems` 內每個檔案 bump patch：`npm` 用 `package-json-path`（不跑 npm lifecycle scripts），`python` 用 `pyproject-path`。所有檔案都先驗證，全部通過才寫入。`pyproject.toml` 會更新 `[project].version`；旁邊有 `uv.lock` 時一併更新其中的根專案項目（`uv sync --locked` 才會通過）。其他 table 不動。未列出的生態系不會被碰。
 3. 若改寫了 `uv.lock` 且有設定 `uv-version`，用該版本的 uv 在該目錄執行 `uv lock --check`（由 action 安裝）。失敗就停止，不開 PR。未設定 `uv-version` 則跳過檢查並顯示警告。
 4. 開一張 PR。
 
@@ -243,7 +252,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` 輸入：`package-json-path`（`package.json` 或 `pyproject.toml`，一或多個路徑，換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號）、`base-branch`、`labels`、`token`、`uv-version`（選填；有設定時，用該版本的 uv 對改寫後的 `uv.lock` 執行 `uv lock --check`；留空則跳過檢查）。輸出：`version`（第一個路徑的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
+`bump-patch-version` 輸入：`ecosystems`（預設 `npm`；可填 `npm`、`python`，逗號分隔；只 bump 列出的生態系）、`package-json-path`（預設 `package.json`；用於 `npm`）、`pyproject-path`（預設 `pyproject.toml`；用於 `python`）、`base-branch`、`labels`、`token`、`uv-version`（選填；用於 `python`，用該版本的 uv 對改寫後的 `uv.lock` 執行 `uv lock --check`；留空則跳過檢查）。路徑可換行或逗號分隔；整行若是存在的檔名則照原樣使用，因此檔名可含逗號。輸出：`version`（第一個檔案的新版本，PR 標題使用）與 `versions`（每個檔案一行 `path: version`）。
 
 ## Caller 契約
 

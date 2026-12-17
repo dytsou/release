@@ -5,9 +5,15 @@ branding:
   color: blue
 
 inputs:
+  ecosystems:
+    description: Comma-separated ecosystems to bump. npm reads package-json-path; python reads pyproject-path. Only the listed ecosystems are bumped. Supported - npm, python.
+    default: npm
   package-json-path:
-    description: Path(s) to a package.json or pyproject.toml relative to the workspace. Separate several with newlines or commas; each one gets its own patch bump. A pyproject.toml also updates the root entry of a sibling uv.lock.
+    description: Path(s) to package.json files for the npm ecosystem, relative to the workspace. Separate several with newlines or commas.
     default: package.json
+  pyproject-path:
+    description: Path(s) to pyproject.toml files for the python ecosystem, relative to the workspace. Separate several with newlines or commas. A sibling uv.lock is updated too.
+    default: pyproject.toml
   base-branch:
     description: Base branch for the tag-ahead check and pull request
     default: main
@@ -18,7 +24,7 @@ inputs:
     description: Token for creating the pull request
     default: ${{ github.token }}
   uv-version:
-    description: Optional. uv version that runs uv lock --check on a rewritten uv.lock. Leave empty to skip the check.
+    description: Optional. uv version that runs uv lock --check on a rewritten uv.lock (python ecosystem). Leave empty to skip the check.
 
 outputs:
   version:
@@ -44,7 +50,9 @@ runs:
       id: bump
       shell: bash
       env:
+        INPUT_ECOSYSTEMS: ${{ inputs.ecosystems }}
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
+        INPUT_PYPROJECT_PATH: ${{ inputs.pyproject-path }}
         GITHUB_WORKSPACE: ${{ github.workspace }}
       run: node "${{ github.action_path }}/../lib/bump-package-json.mjs"
 
