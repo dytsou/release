@@ -188,7 +188,8 @@ Pin `@v1` for floating updates, or pin `@v1.2.0` / a commit SHA in production.
 
 1. Fail if the base branch has no commits after the latest tag (when tags exist).
 2. Bump the patch segment in every `package-json-path` file (no npm lifecycle scripts). All files are validated before any is written. A `pyproject.toml` bumps `[project].version`, and when a `uv.lock` sits beside it, also the root entry of that lock (so `uv sync --locked` still passes). Other tables are left alone.
-3. Open a pull request with the change.
+3. If a `uv.lock` was rewritten, run `uv lock --check` in its directory (the action installs uv). A failure stops the run before the PR opens.
+4. Open a pull request with the change.
 
 ### `npm-publish` / `github-packages`
 

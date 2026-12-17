@@ -188,7 +188,8 @@ Major tag（`@v1`）會跟著同 major 浮動；固定版本請用 `@v1.2.0` 或
 
 1. 若已有 tag，且 base branch 沒有比最新 tag 更新的 commit → 失敗。
 2. Bump `package-json-path` 內每個檔案的 patch（不跑 npm lifecycle scripts）。所有檔案都先驗證，全部通過才寫入。`pyproject.toml` 會更新 `[project].version`；旁邊有 `uv.lock` 時一併更新其中的根專案項目（`uv sync --locked` 才會通過）。其他 table 不動。
-3. 開一張 PR。
+3. 若改寫了 `uv.lock`，在該目錄執行 `uv lock --check`（由 action 安裝 uv）。失敗就停止，不開 PR。
+4. 開一張 PR。
 
 ### `npm-publish` / `github-packages`
 

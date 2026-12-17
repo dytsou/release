@@ -49,6 +49,8 @@ node lib/sync-from-package-json.test.mjs
 node lib/read-package-meta.test.mjs
 ```
 
+`lib/uv-compat.test.mjs` needs `uv` on PATH. Without it the test is skipped; set `REQUIRE_UV=1` to fail instead (CI does).
+
 > [!NOTE]
 > End-to-end GitHub Release / registry publish need a real repository and tokens; those paths are exercised in consumer CI.
 

@@ -46,6 +46,22 @@ runs:
         GITHUB_WORKSPACE: ${{ github.workspace }}
       run: node "${{ github.action_path }}/../lib/bump-package-json.mjs"
 
+    - name: Set up uv
+      if: steps.bump.outputs.uv_lock_dirs != ''
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+    - name: Check bumped uv.lock with uv
+      if: steps.bump.outputs.uv_lock_dirs != ''
+      shell: bash
+      env:
+        UV_LOCK_DIRS: ${{ steps.bump.outputs.uv_lock_dirs }}
+      run: |
+        set -euo pipefail
+        while IFS= read -r dir; do
+          [ -n "$dir" ] || continue
+          (cd "$GITHUB_WORKSPACE/$dir" && uv lock --check)
+        done <<< "$UV_LOCK_DIRS"
+
     - name: Create Pull Request
       id: pr
       uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8
