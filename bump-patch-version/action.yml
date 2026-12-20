@@ -6,7 +6,7 @@ branding:
 
 inputs:
   ecosystems:
-    description: Comma-separated ecosystems to bump. npm reads package-json-path; python reads pyproject-path. Only the listed ecosystems are bumped. Supported - npm, python.
+    description: Comma-separated ecosystems to bump. npm reads package-json-path; python reads pyproject-path; json reads json-path. Only the listed ecosystems are bumped. Supported - npm, python, json.
     default: npm
   package-json-path:
     description: Path(s) to package.json files for the npm ecosystem, relative to the workspace. Separate several with newlines or commas.
@@ -14,6 +14,8 @@ inputs:
   pyproject-path:
     description: Path(s) to pyproject.toml files for the python ecosystem, relative to the workspace. Separate several with newlines or commas. A sibling uv.lock is updated too.
     default: pyproject.toml
+  json-path:
+    description: Path(s) for the json ecosystem, relative to the workspace. Each is a file, or file#dotted.key naming the string version to bump (default key version), e.g. public/.well-known/mcp/server-card.json#serverInfo.version. Separate several with newlines or commas; other keys are left alone.
   base-branch:
     description: Base branch for the tag-ahead check and pull request
     default: main
@@ -62,6 +64,7 @@ runs:
         INPUT_ECOSYSTEMS: ${{ inputs.ecosystems }}
         INPUT_PACKAGE_JSON_PATH: ${{ inputs.package-json-path }}
         INPUT_PYPROJECT_PATH: ${{ inputs.pyproject-path }}
+        INPUT_JSON_PATH: ${{ inputs.json-path }}
         GITHUB_WORKSPACE: ${{ github.workspace }}
       run: node "${{ github.action_path }}/../lib/bump/bump-package-json.mjs"
 
