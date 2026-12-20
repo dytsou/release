@@ -183,6 +183,15 @@ By default only `npm` is bumped. To bump a Python project, set `ecosystems` to `
           uv-version: "0.13.5"
 ```
 
+To bump a JSON file's version too, such as an MCP server card, add `json` and list it in `json-path`. Write `file#dotted.key` to name the string to bump; without `#`, the key is `version`. The other keys stay as they are, and the file joins the same PR:
+
+```yaml
+      - uses: dytsou/release/bump-patch-version@v1
+        with:
+          ecosystems: npm,json
+          json-path: public/.well-known/mcp/server-card.json#serverInfo.version
+```
+
 ### Combined root action
 
 ```yaml
@@ -214,7 +223,7 @@ Pin `@v1` for floating updates, or pin `@v1.2.0` / a commit SHA in production.
 ### `bump-patch-version`
 
 1. Fail if the base branch has no commits after the latest tag (when tags exist).
-2. Bump the patch segment in every file of the enabled `ecosystems`: `package-json-path` for `npm` (no npm lifecycle scripts), `pyproject-path` for `python`. All files are validated before any is written. A `pyproject.toml` bumps `[project].version`, and when a `uv.lock` sits beside it, also the root entry of that lock (so `uv sync --locked` still passes). Other tables are left alone. Ecosystems that are not listed are not touched.
+2. Bump the patch segment in every file of the enabled `ecosystems`: `package-json-path` for `npm` (no npm lifecycle scripts), `pyproject-path` for `python`, `json-path` for `json` (the string at `file#dotted.key`, default `version`). All files are validated before any is written. A `pyproject.toml` bumps `[project].version`, and when a `uv.lock` sits beside it, also the root entry of that lock (so `uv sync --locked` still passes). Other tables are left alone. Ecosystems that are not listed are not touched.
 3. If a `uv.lock` was rewritten and `uv-version` is set, run `uv lock --check` in its directory with that uv version (the action installs it). A failure stops the run before the PR opens. Without `uv-version`, the check is skipped and the run warns.
 4. Open a pull request with the change.
 
@@ -283,7 +292,7 @@ steps:
       dist-tag: auto
 ```
 
-`bump-patch-version` inputs: `ecosystems` (default `npm`; `npm`, `python`, comma-separated; only listed ecosystems are bumped), `package-json-path` (default `package.json`; for `npm`), `pyproject-path` (default `pyproject.toml`; for `python`), `base-branch`, `labels`, `token`, `uv-version` (optional; for `python`, the uv that runs `uv lock --check` on a rewritten `uv.lock`; empty skips the check). Paths take one per line or comma-separated; a line that names an existing file is used as written, so a file name may contain commas. Outputs: `version` (the new version of the first file, used in the PR title) and `versions` (one `path: version` line per file).
+`bump-patch-version` inputs: `ecosystems` (default `npm`; `npm`, `python`, `json`, comma-separated; only listed ecosystems are bumped), `package-json-path` (default `package.json`; for `npm`), `pyproject-path` (default `pyproject.toml`; for `python`), `json-path` (no default; for `json`, each entry `file` or `file#dotted.key`, `#` not allowed in file names), `base-branch`, `labels`, `token`, `uv-version` (optional; for `python`, the uv that runs `uv lock --check` on a rewritten `uv.lock`; empty skips the check). Paths take one per line or comma-separated; a line that names an existing file is used as written, so a file name may contain commas. Outputs: `version` (the new version of the first file, used in the PR title) and `versions` (one `path: version` line per file).
 
 ## Outputs
 
