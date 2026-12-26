@@ -48,7 +48,7 @@ jobs:
             - uses: dytsou/release/github@__MAJOR__
 
             # npm only
-            - uses: dytsou/release/npm@__MAJOR__
+            - uses: dytsou/release/npm-publish@__MAJOR__
               with:
                 npm-token: ${{ '${{ secrets.NPM_TOKEN }}' }}
 

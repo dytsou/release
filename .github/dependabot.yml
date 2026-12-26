@@ -1,11 +1,23 @@
 version: 2
 updates:
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/bump-patch-version"
+      - "/github"
+      - "/github-packages"
+      - "/npm-publish"
+      - "/package-json"
+      - "/version-check"
     schedule:
       interval: "weekly"
       day: "friday"
     open-pull-requests-limit: 5
+    # One PR for all directories, so every action keeps the same pins.
+    groups:
+      actions:
+        patterns:
+          - "*"
     commit-message:
       prefix: "ci"
       include: "scope"
